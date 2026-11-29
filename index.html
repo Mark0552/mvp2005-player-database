@@ -11,6 +11,7 @@
 --g-bio:#9aa7b4;--g-con:#5fc79a;--g-hit:#5aa9f0;--g-pit:#f08a72;--g-b04:#a892f0;--g-p04:#f0a868;--g-cb:#6cc3d6;--g-cp:#d79abf}}
 *{box-sizing:border-box}
 html,body{height:100%}
+@supports (height:100dvh){body{height:100dvh}}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 header{padding:12px 16px 8px}
 h1{font-size:18px;margin:0 0 2px}
@@ -52,8 +53,43 @@ td.stars{color:var(--star);letter-spacing:1px;text-align:left}
 td.gs{border-left:1px solid var(--line)}
 td.nul{color:var(--mute)}
 .pager{display:flex;gap:8px;align-items:center}
-footer{padding:8px 16px 12px;color:var(--mute);font-size:12px;border-top:1px solid var(--line);background:var(--panel)}
+footer{color:var(--mute);font-size:12px;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
 footer b{color:var(--ink)}
+.frow{display:flex;align-items:center;gap:10px;padding:6px 16px}
+.frow .sp{flex:1}
+.notes{display:none;padding:2px 16px 10px;max-height:40vh;overflow:auto}
+body.shownotes .notes{display:block}
+body.shownotes #nbtn,body.showopts #opt{border-color:var(--accent);color:var(--accent)}
+#opt{display:none}
+#opt.act::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.mo{display:none}
+.btn:disabled{opacity:.45;cursor:default}
+@media (max-width:720px){
+header{padding:8px 10px 6px}
+h1{font-size:15px;margin:0}
+.sub,.pw{display:none}
+.mo{display:inline}
+.bar{padding:6px 10px;gap:6px 8px}
+.tabs{flex:1 1 60%}
+.tabs button{flex:1;padding:8px 4px}
+#opt{display:inline-block;padding:8px 10px}
+input[type=search]{flex:1 1 50%;width:auto;min-width:0;font-size:16px;padding:6px 8px}
+.count{white-space:nowrap;font-size:12px}
+.opts{display:none;max-height:45vh;overflow:auto}
+body.showopts .opts{display:flex}
+.opts .btn,.opts select{padding:7px 10px}
+.chip{padding:6px 11px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+#groups{gap:10px 14px!important;flex-basis:100%}
+.grp{font-size:13px}
+.opts .rpp{margin-left:0!important}
+tr.filters input,tr.filters select{font-size:16px}
+td.first,th.first{max-width:132px;overflow:hidden;text-overflow:ellipsis}
+.frow{padding:5px 10px;gap:8px}
+.frow .btn{padding:7px 14px}
+.notes{padding:2px 10px 10px}
+.wrap{min-height:120px;-webkit-overflow-scrolling:touch}
+}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style>
 </head>
@@ -67,26 +103,30 @@ footer b{color:var(--ink)}
     <button data-v="h">Hitters</button><button data-v="p">Pitchers</button><button data-v="a">Everyone</button>
   </div>
   <input type="search" id="q" placeholder="Search player, real name or club&hellip;">
-  <span id="chips"></span>
-  <button class="btn" id="reset">Clear filters</button>
-  <button class="btn" id="csv">Export CSV</button>
+  <button class="btn" id="opt" aria-expanded="false">Filters</button>
   <span class="count" id="count"></span>
 </div>
-<div class="bar">
+<div class="bar opts">
+  <span id="chips"></span>
   <label>Show columns:</label><span id="groups" style="display:flex;flex-wrap:wrap;gap:6px 14px"></span>
-  <span class="pager" style="margin-left:auto">
+  <span class="pager rpp" style="margin-left:auto">
     <label>Rows per page</label>
     <select id="ps"><option>50</option><option selected>100</option><option>250</option><option value="0">All</option></select>
-    <button class="btn" id="prev">&lsaquo; Prev</button><span id="pg"></span><button class="btn" id="next">Next &rsaquo;</button>
   </span>
+  <button class="btn" id="reset">Clear filters</button>
+  <button class="btn" id="csv">Export CSV</button>
 </div>
 <div class="wrap"><table id="t"><thead></thead><tbody></tbody></table><div class="empty" id="empty" hidden>No players match these filters.</div></div>
 <footer>
+  <div class="frow"><button class="btn" id="prev" aria-label="Previous page">&lsaquo;<span class="pw"> Prev</span></button><span id="pg"></span><button class="btn" id="next" aria-label="Next page"><span class="pw">Next </span>&rsaquo;</button><span class="sp"></span><button class="btn" id="nbtn" aria-expanded="false">Notes</button></div>
+  <div class="notes" id="notes">
+  <span class="mo">Tap a column heading to sort. Type in the boxes under a heading to filter it. </span>
   <b>Number filters:</b> <code>80</code> exact &middot; <code>&gt;=80</code> or <code>80+</code> at least &middot; <code>&lt;25</code> under &middot; <code>20-25</code> range.
   <b>Scales:</b> all ratings are shown as the game shows them, 0&ndash;99 (a few reach 100); pitch velocity is in mph. Fielding, range, arm, accuracy, durability, discipline, bunting, stealing, baserunning, pickoff and pitch movement are stored on the disc as 16 steps, so they only take the values 0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95 and 99.
   <b>Ovr</b> is the game's own overall rating, rebuilt from its program code and scaled to 0&ndash;100; the weights differ by position and stars count toward it. <b>Stars</b> drive how a player develops each offseason in Dynasty and Owner mode. <span id="salnote"></span>
   Pitch names come from the game's own pitch list.
   2004 stats are the real-season lines stored on the disc; fictional minor leaguers have none.
+  </div>
 </footer>
 <script>
 const COLS=[["name","Player","Player name","bio","s"],["real","Real player","Real-life prospect this made-up player stands in for (from your list)","bio","s"],["org","Organization","MLB organization that owns the player","bio","e"],["lvl","Lvl","Roster level: MLB, AAA, AA or A","bio","e"],["club","Club","Team the player is on","bio","s"],["pos","Pos","Primary position","bio","e"],["pos2","2nd","Secondary position","bio","e"],["age","Age","Age on opening day 2005","bio","n"],["bats","B","Bats","bio","e"],["thr","T","Throws","bio","e"],["ht","Ht","Height","bio","n"],["wt","Wt","Weight (lb)","bio","n"],["stars","Stars","Star rating 1-5 (drives progression in Dynasty/Owner mode)","bio","n"],["ovr","Ovr","Overall rating, 0-100: the game's own formula for its player rating meter","bio","f1"],["pro","Top","Game top-prospect flag","bio","e"],["sal","Salary $M","Salary in millions of dollars per year","con","f1"],["yrs","Yrs","Contract length in years","con","n"],["cL","Con L","Contact vs left-handed pitching (0-99)","hit","n"],["pL","Pow L","Power vs left-handed pitching (0-99)","hit","n"],["cR","Con R","Contact vs right-handed pitching (0-99)","hit","n"],["pR","Pow R","Power vs right-handed pitching (0-99)","hit","n"],["disc","Disc","Plate discipline (0-99)","hit","n"],["bunt","Bunt","Bunting (0-99)","hit","n"],["stl","Steal","Stealing aggressiveness (0-99)","hit","n"],["brun","BRun","Baserunning (0-99)","hit","n"],["spd","Spd","Speed (0-99)","hit","n"],["fld","Fld","Fielding (0-99)","hit","n"],["rng","Rng","Range (0-99)","hit","n"],["arm","Arm","Throwing strength (0-99)","hit","n"],["acc","Acc","Throwing accuracy (0-99)","hit","n"],["dur","Dur","Durability (0-99)","hit","n"],["sta","Stam","Stamina (0-99)","pit","n"],["pk","Pick","Pickoff (0-99)","pit","n"],["pdur","Dur","Durability (0-99)","pit","n"],["np","#P","Number of pitches in repertoire","pit","n"],["fbv","FB Vel","4-seam fastball velocity","pit","n"],["fbc","FB Ctl","4-seam fastball control","pit","n"],["p2","Pitch 2","Pitch 2 type","pit","e"],["p2v","Vel","Pitch 2 velocity","pit","n"],["p2c","Ctl","Pitch 2 control","pit","n"],["p2m","Mov","Pitch 2 movement (0-99)","pit","n"],["p3","Pitch 3","Pitch 3 type","pit","e"],["p3v","Vel","Pitch 3 velocity","pit","n"],["p3c","Ctl","Pitch 3 control","pit","n"],["p3m","Mov","Pitch 3 movement (0-99)","pit","n"],["p4","Pitch 4","Pitch 4 type","pit","e"],["p4v","Vel","Pitch 4 velocity","pit","n"],["p4c","Ctl","Pitch 4 control","pit","n"],["p4m","Mov","Pitch 4 movement (0-99)","pit","n"],["p5","Pitch 5","Pitch 5 type","pit","e"],["p5v","Vel","Pitch 5 velocity","pit","n"],["p5c","Ctl","Pitch 5 control","pit","n"],["p5m","Mov","Pitch 5 movement (0-99)","pit","n"],["bG","G","2004 games","b04","n"],["bAB","AB","2004 at bats","b04","n"],["bR","R","2004 runs","b04","n"],["bH","H","2004 hits","b04","n"],["b2","2B","2004 doubles","b04","n"],["b3","3B","2004 triples","b04","n"],["bHR","HR","2004 home runs","b04","n"],["bRBI","RBI","2004 RBI","b04","n"],["bBB","BB","2004 walks","b04","n"],["bSO","SO","2004 strikeouts","b04","n"],["bSB","SB","2004 stolen bases","b04","n"],["bCS","CS","2004 caught stealing","b04","n"],["bAVG","AVG","2004 batting average","b04","f3"],["bOBP","OBP","2004 on-base percentage","b04","f3"],["bSLG","SLG","2004 slugging","b04","f3"],["bOPS","OPS","2004 OPS","b04","f3"],["qG","G","2004 games pitched","p04","n"],["qGS","GS","2004 games started","p04","n"],["qW","W","2004 wins","p04","n"],["qL","L","2004 losses","p04","n"],["qSV","SV","2004 saves","p04","n"],["qIP","IP","2004 innings pitched","p04","ip"],["qH","H","2004 hits allowed","p04","n"],["qER","ER","2004 earned runs","p04","n"],["qHR","HR","2004 home runs allowed","p04","n"],["qBB","BB","2004 walks","p04","n"],["qSO","SO","2004 strikeouts","p04","n"],["qERA","ERA","2004 ERA","p04","f2"],["qWHIP","WHIP","2004 WHIP","p04","f2"],["qK9","K/9","2004 strikeouts per 9 innings","p04","f1"],["kG","G","Career games","cb","n"],["kAB","AB","Career at bats","cb","n"],["kH","H","Career hits","cb","n"],["kHR","HR","Career home runs","cb","n"],["kRBI","RBI","Career RBI","cb","n"],["kR","R","Career runs","cb","n"],["kSB","SB","Career stolen bases","cb","n"],["kAVG","AVG","Career batting average","cb","f3"],["jG","G","Career games pitched","cp","n"],["jIP","IP","Career innings pitched","cp","ip"],["jW","W","Career wins","cp","n"],["jL","L","Career losses","cp","n"],["jSV","SV","Career saves","cp","n"],["jSO","SO","Career strikeouts","cp","n"],["jBB","BB","Career walks","cp","n"],["jERA","ERA","Career ERA","cp","f2"]];
@@ -181,7 +221,8 @@ function body(){
   $('#empty').hidden=total>0;
   const base=S.view==='h'?'hitters':S.view==='p'?'pitchers':'players';
   $('#count').textContent=total.toLocaleString()+' '+base;
-  $('#pg').textContent=total?`Page ${S.page+1} of ${pages}`:'';
+  $('#pg').innerHTML=total?`<span class="pw">Page </span>${S.page+1} / ${pages}`:'';
+  $('#opt').classList.toggle('act',Object.keys(S.f).length>0);
   $('#prev').disabled=S.page<=0;$('#next').disabled=S.page>=pages-1;
   document.querySelectorAll('#chips .chip').forEach(b=>{const c=CHIPS[+b.dataset.i];b.classList.toggle('on',S.f[c[1]]===c[2])});
 }
@@ -227,6 +268,9 @@ $('#csv').addEventListener('click',()=>{const vc=visCols();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));
   a.download='mvp2005-players.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 $('#salnote').textContent=SALNOTE;
+function tog(btn,cls){$(btn).addEventListener('click',()=>{const on=document.body.classList.toggle(cls);$(btn).setAttribute('aria-expanded',on)})}
+tog('#opt','showopts');tog('#nbtn','shownotes');
+if(matchMedia('(min-width:721px)').matches){document.body.classList.add('shownotes');$('#nbtn').setAttribute('aria-expanded','true')}
 controls();draw();
 </script>
 </body>
