@@ -63,6 +63,7 @@ body.shownotes #nbtn,body.showopts #opt{border-color:var(--accent);color:var(--a
 #opt{display:none}
 #opt.act::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
 .mo{display:none}
+.grp.leg{cursor:pointer}
 .btn:disabled{opacity:.45;cursor:default}
 @media (max-width:720px){
 header{padding:8px 10px 6px}
@@ -109,6 +110,7 @@ td.first,th.first{max-width:132px;overflow:hidden;text-overflow:ellipsis}
 <div class="bar opts">
   <span id="chips"></span>
   <label>Show columns:</label><span id="groups" style="display:flex;flex-wrap:wrap;gap:6px 14px"></span>
+  <label class="grp leg"><input type="checkbox" id="leg" checked>Include legends / unlockables</label>
   <span class="pager rpp" style="margin-left:auto">
     <label>Rows per page</label>
     <select id="ps"><option>50</option><option selected>100</option><option>250</option><option value="0">All</option></select>
@@ -134,10 +136,11 @@ const ROWS=[["Aardsma, David",null,"San Francisco Giants","AAA","Fresno Grizzlie
 const SALNOTE="Salary is in millions per year (the disc stores it in units of $100,000). FA = the players on the unassigned team on the disc, which holds the players who were unsigned on the roster date.";
 const K={};COLS.forEach((c,i)=>K[c[0]]=i);
 const PI=COLS.length; // index of pitcher flag
+const LI=K.lvl;
 const GROUPS=[['bio','Player'],['con','Contract'],['hit','Hitting & fielding ratings'],['pit','Pitching ratings'],['b04','2004 batting'],['p04','2004 pitching'],['cb','Career batting'],['cp','Career pitching']];
 const DEF={h:['bio','con','hit','b04'],p:['bio','con','pit','p04'],a:['bio','con']};
 const CHIPS=[['5-star','stars','5'],['4+ stars','stars','>=4'],['Top prospects','pro','Yes'],['Age 23 or under','age','<=23'],['Age 26 or under','age','<=26'],['MLB roster','lvl','MLB']];
-const S={view:'h',groups:new Set(DEF.h),sort:'name',dir:1,f:{},q:'',page:0,ps:100};
+const S={leg:true,view:'h',groups:new Set(DEF.h),sort:'name',dir:1,f:{},q:'',page:0,ps:100};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ENUM={};
@@ -177,6 +180,7 @@ function filtered(){
   const q=S.q.trim().toLowerCase(),ni=K.name,ci=K.club,oi=K.org;
   const words=q?q.split(/\s+/):[];
   let rows=ROWS.filter(r=>{
+    if(!S.leg&&r[LI]==='Legend')return false;
     if(S.view==='h'&&r[PI])return false;
     if(S.view==='p'&&!r[PI])return false;
     if(words.length){const hay=(r[ni]+' '+r[ci]+' '+r[oi]+' '+(r[K.real]||'')).toLowerCase();if(!words.every(w=>hay.includes(w)))return false}
@@ -222,7 +226,7 @@ function body(){
   const base=S.view==='h'?'hitters':S.view==='p'?'pitchers':'players';
   $('#count').textContent=total.toLocaleString()+' '+base;
   $('#pg').innerHTML=total?`<span class="pw">Page </span>${S.page+1} / ${pages}`:'';
-  $('#opt').classList.toggle('act',Object.keys(S.f).length>0);
+  $('#opt').classList.toggle('act',Object.keys(S.f).length>0||!S.leg);
   $('#prev').disabled=S.page<=0;$('#next').disabled=S.page>=pages-1;
   document.querySelectorAll('#chips .chip').forEach(b=>{const c=CHIPS[+b.dataset.i];b.classList.toggle('on',S.f[c[1]]===c[2])});
 }
@@ -248,6 +252,7 @@ $('#chips').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)r
   if(S.f[c[1]]===c[2])delete S.f[c[1]];else S.f[c[1]]=c[2];S.page=0;draw()});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;S.page=0;body()});
 $('#reset').addEventListener('click',()=>{S.f={};S.q='';$('#q').value='';S.page=0;draw()});
+$('#leg').addEventListener('change',e=>{S.leg=e.target.checked;S.page=0;body()});
 $('#ps').addEventListener('change',e=>{S.ps=+e.target.value;S.page=0;body()});
 $('#prev').addEventListener('click',()=>{S.page--;body();$('.wrap').scrollTop=0});
 $('#next').addEventListener('click',()=>{S.page++;body();$('.wrap').scrollTop=0});
