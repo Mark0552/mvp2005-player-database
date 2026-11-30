@@ -92,10 +92,15 @@ td.first,th.first{max-width:132px;overflow:hidden;text-overflow:ellipsis}
 .wrap{min-height:120px;-webkit-overflow-scrolling:touch}
 }
 .empty{padding:30px;text-align:center;color:var(--mute)}
+.games{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.games a{font-size:12px;text-decoration:none;color:var(--ink);background:var(--head);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+.games a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+@media (max-width:720px){.games{margin-bottom:6px}.games a{padding:5px 12px}}
 </style>
 </head>
 <body>
 <header>
+  <nav class="games" aria-label="Games"><a class="on" href="./" aria-current="page">MVP Baseball 2005</a><a href="madden/">Madden NFL 2005</a></nav>
   <h1>MVP Baseball 2005 &mdash; Player Database</h1>
   <div class="sub">Every player on the GameCube (USA) disc, rosters as of 01/12/05. Click a column to sort. Type in the boxes under a column to filter it.</div>
 </header>

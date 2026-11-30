@@ -1,5 +1,6 @@
-# MVP Baseball 2005 - Player Database
+# Player Databases: MVP Baseball 2005 and Madden NFL 2005
 
-Searchable, sortable table of every player in MVP Baseball 2005.
+Searchable, sortable tables of every player in each game.
 
-Live page: https://mark0552.github.io/mvp2005-player-database/
+- MVP Baseball 2005: https://mark0552.github.io/mvp2005-player-database/
+- Madden NFL 2005: https://mark0552.github.io/mvp2005-player-database/madden/
